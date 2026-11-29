@@ -59,6 +59,10 @@ services:
       - traefik.http.routers.authentik.rule=Host(`${AUTHENTIK_HOST:?set AUTHENTIK_HOST in .env}`)
       - traefik.http.routers.authentik.entrypoints=websecure
       - traefik.http.routers.authentik.tls.certresolver=letsencrypt
+      # Source-IP allowlist. Keep it restricted until initial setup is done:
+      # an unclaimed /if/flow/initial-setup/ lets anyone become admin.
+      - traefik.http.routers.authentik.middlewares=authentik-allow
+      - traefik.http.middlewares.authentik-allow.ipallowlist.sourcerange=${AUTHENTIK_ALLOW_IPS:?set AUTHENTIK_ALLOW_IPS in .env (your IP during setup; 0.0.0.0/0 after)}
       - traefik.http.services.authentik.loadbalancer.server.port=9000
 
   worker:

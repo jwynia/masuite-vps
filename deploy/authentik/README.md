@@ -27,15 +27,25 @@ cd ~/masuite/deploy/authentik
 cp .env.example .env
 echo "PG_PASS=$(openssl rand -base64 36 | tr -d '\n=+/')" >> .env
 echo "AUTHENTIK_SECRET_KEY=$(openssl rand -base64 60 | tr -d '\n=+/')" >> .env
-nano .env          # delete the empty PG_PASS= / AUTHENTIK_SECRET_KEY= lines, check AUTHENTIK_HOST
+nano .env          # delete the empty PG_PASS= / AUTHENTIK_SECRET_KEY= lines,
+                   # set AUTHENTIK_ALLOW_IPS=<your public IP>/32
 docker compose up -d
 docker compose ps  # wait until server and worker are (healthy), about 1 minute
 ```
+
+> **Lock it down before the first start.** Until `akadmin` has a password,
+> anyone who reaches `/if/flow/initial-setup/` becomes the admin. Bots scan new
+> certificates and claim open setup pages within minutes (this happened on the
+> first attempt here). `AUTHENTIK_ALLOW_IPS` is required for exactly this reason.
+> Find your IP with `dig +short myip.opendns.com @resolver1.opendns.com -4`.
 
 Open **`https://id.abq.community/if/flow/initial-setup/`** (keep the trailing
 slash) and set the `akadmin` email and password. On the first start the worker
 spends a short while loading default flows, so a 404 there means wait a
 minute and reload.
+
+Once `akadmin` is set, open Authentik to everyone. Edit `.env` to
+`AUTHENTIK_ALLOW_IPS=0.0.0.0/0`, then run `docker compose up -d`.
 
 Then create your own non-admin user in Authentik (Directory → Users) for everyday
 logins. Keep `akadmin` for administration.
