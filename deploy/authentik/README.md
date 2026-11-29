@@ -48,7 +48,15 @@ Once `akadmin` is set, open Authentik to everyone. Edit `.env` to
 `AUTHENTIK_ALLOW_IPS=0.0.0.0/0`, then run `docker compose up -d`.
 
 Then create your own non-admin user in Authentik (Directory → Users) for everyday
-logins. Keep `akadmin` for administration.
+logins. Keep `akadmin` for administration only.
+
+**Give `akadmin` a different email from your everyday user**, e.g.
+`you+authentik-admin@…`. Keycloak links each Authentik identity to one Keycloak
+user and won't create a second user with the same email. If you test with
+`akadmin` first, your everyday account then fails with "user with this email
+already exists". To fix it, unlink and re-link the Keycloak user to the right
+Authentik ID (Keycloak: Users → user → Identity provider links). The Authentik
+ID is the user's `uid`.
 
 ## 2. Authentik: create the application for Keycloak
 
@@ -94,6 +102,11 @@ Save, then on the provider's settings page:
 
 - **Trust Email**: On. This marks the email Authentik sends as verified.
 - **Sync mode**: Force. This updates name and email from Authentik on every login.
+
+Also turn off the last-name requirement: **Realm settings → User profile →
+`lastName` → Required: off**. Authentik's default `profile` scope sends no
+separate family name, so otherwise every new user gets Keycloak's "Update
+Account Information" form on first login.
 
 Before going further, test it: open `https://docs.suite.abq.community` in a
 private window, click the **abq.community** button on the Keycloak login page,
