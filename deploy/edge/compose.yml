@@ -1,0 +1,47 @@
+# Edge proxy: owns host ports 80/443 and routes to every stack on this VPS.
+#
+# - *.suite.abq.community  -> TLS passthrough to MaSuite's own Caddy
+#                             (MaSuite keeps managing its own certificates)
+# - anything else          -> routed by Docker labels on containers attached
+#                             to the shared `edge` network; Traefik gets certs
+#
+# One-time setup:   docker network create edge
+# Start:            docker compose up -d     (from this directory)
+
+name: edge
+
+services:
+  traefik:
+    # v3.6+ is required on Docker Engine 29+ (older Traefik releases fail to
+    # talk to the newer Docker API).
+    image: traefik:v3.6
+    restart: unless-stopped
+    command:
+      - --entryPoints.web.address=:80
+      - --entryPoints.websecure.address=:443
+      - --providers.docker=true
+      - --providers.docker.exposedByDefault=false
+      - --providers.docker.network=edge
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+      - --certificatesResolvers.letsencrypt.acme.email=${ACME_EMAIL:?set ACME_EMAIL in .env}
+      - --certificatesResolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesResolvers.letsencrypt.acme.httpChallenge.entryPoint=web
+      - --log.level=INFO
+      - --accessLog=true
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
+      - letsencrypt:/letsencrypt
+    networks:
+      - edge
+
+networks:
+  edge:
+    external: true
+
+volumes:
+  letsencrypt:

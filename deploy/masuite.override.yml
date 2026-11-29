@@ -1,0 +1,23 @@
+# Runs MaSuite behind the edge proxy in deploy/edge/.
+#
+# On the VPS, from the repo root:
+#   ln -s deploy/masuite.override.yml docker-compose.override.yml
+#
+# Docker Compose loads docker-compose.override.yml automatically, so
+# ./masuite start/stop/update pick this up without CLI changes.
+# Requires Docker Compose >= 2.24.4 (for !override).
+
+services:
+  caddy:
+    # Give up host 80/443 to the edge proxy; keep the loopback-only admin ports.
+    ports: !override
+      - "127.0.0.1:9120-9129:9120-9129"
+      - "127.0.0.1:9200-9209:9200-9209"
+    networks:
+      default:
+      edge:
+        aliases: [masuite-caddy]
+
+networks:
+  edge:
+    external: true

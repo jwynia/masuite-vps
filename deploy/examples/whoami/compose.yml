@@ -1,0 +1,21 @@
+# Template for adding any other service behind the edge proxy.
+# Copy this directory, change the names/host, `docker compose up -d`.
+
+name: whoami
+
+services:
+  whoami:
+    image: traefik/whoami:v1.10
+    restart: unless-stopped
+    networks:
+      - edge
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.whoami.rule=Host(`whoami.abq.community`)
+      - traefik.http.routers.whoami.entrypoints=websecure
+      - traefik.http.routers.whoami.tls.certresolver=letsencrypt
+      - traefik.http.services.whoami.loadbalancer.server.port=80
+
+networks:
+  edge:
+    external: true

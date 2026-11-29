@@ -1,0 +1,48 @@
+# Routes for the MaSuite stack (BASE_DOMAIN=suite.abq.community).
+# If you change MaSuite's base domain, update both regexes below.
+
+tcp:
+  routers:
+    # HTTPS: hand the raw TLS stream to MaSuite's Caddy, which holds the certs.
+    masuite-tls:
+      entryPoints: [websecure]
+      rule: 'HostSNIRegexp(`^[a-z0-9-]+\.suite\.abq\.community$`)'
+      service: masuite-caddy-tls
+      tls:
+        passthrough: true
+  services:
+    masuite-caddy-tls:
+      loadBalancer:
+        servers:
+          - address: "masuite-caddy:443"
+
+http:
+  routers:
+    # HTTP: forward to Caddy so its ACME HTTP-01 challenges and its own
+    # http->https redirects keep working.
+    masuite-http:
+      entryPoints: [web]
+      rule: 'HostRegexp(`^[a-z0-9-]+\.suite\.abq\.community$`)'
+      service: masuite-caddy-http
+
+    # Everything else on :80 is redirected to HTTPS. Priority 1 = lowest, so
+    # specific routers and Traefik's own ACME challenge handler win.
+    http-to-https:
+      entryPoints: [web]
+      rule: 'PathPrefix(`/`)'
+      priority: 1
+      middlewares: [to-https]
+      service: noop@internal
+
+  middlewares:
+    to-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+  services:
+    masuite-caddy-http:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://masuite-caddy:80"

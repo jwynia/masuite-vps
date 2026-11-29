@@ -10,3 +10,5 @@ config/docs-theme.json
 __pycache__/
 *.pyc
 .venv/
+docker-compose.override.yml
+deploy/edge/.env
