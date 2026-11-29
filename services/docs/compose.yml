@@ -4,6 +4,9 @@ services:
 
   docs-backend:
     image: lasuite/impress-backend:${DOCS_VERSION:-v4.5.0}
+    # Upstream image sets a malformed USER "1001:127:-1000" that Docker
+    # rejects ("unable to find group 127:-1000"); set it explicitly.
+    user: "1001:127"
     profiles: [docs]
     restart: unless-stopped
     volumes:
@@ -48,6 +51,9 @@ services:
 
   docs-celery:
     image: lasuite/impress-backend:${DOCS_VERSION:-v4.5.0}
+    # Upstream image sets a malformed USER "1001:127:-1000" that Docker
+    # rejects ("unable to find group 127:-1000"); set it explicitly.
+    user: "1001:127"
     profiles: [docs]
     restart: unless-stopped
     command: celery -A impress.celery_app worker -l INFO
@@ -74,11 +80,17 @@ services:
 
   docs-frontend:
     image: lasuite/impress-frontend:${DOCS_VERSION:-v4.5.0}
+    # Upstream image sets a malformed USER "1001:127:-1000" that Docker
+    # rejects ("unable to find group 127:-1000"); set it explicitly.
+    user: "1001:127"
     profiles: [docs]
     restart: unless-stopped
 
   docs-yprovider:
     image: lasuite/impress-y-provider:${DOCS_VERSION:-v4.5.0}
+    # Upstream image sets a malformed USER "1001:127:-1000" that Docker
+    # rejects ("unable to find group 127:-1000"); set it explicitly.
+    user: "1001:127"
     profiles: [docs]
     restart: unless-stopped
     environment:

@@ -4,6 +4,9 @@ services:
 
   meet-backend:
     image: lasuite/meet-backend:${MEET_VERSION:-v1.6.0}
+    # Upstream image sets a malformed USER "1001:127:-1000" that Docker
+    # rejects ("unable to find group 127:-1000"); set it explicitly.
+    user: "1001:127"
     profiles: [meet]
     restart: unless-stopped
     volumes:
@@ -46,6 +49,9 @@ services:
 
   meet-celery:
     image: lasuite/meet-backend:${MEET_VERSION:-v1.6.0}
+    # Upstream image sets a malformed USER "1001:127:-1000" that Docker
+    # rejects ("unable to find group 127:-1000"); set it explicitly.
+    user: "1001:127"
     profiles: [meet]
     restart: unless-stopped
     command: celery -A meet.celery_app worker -l INFO
@@ -67,6 +73,9 @@ services:
 
   meet-frontend:
     image: lasuite/meet-frontend:${MEET_VERSION:-v1.6.0}
+    # Upstream image sets a malformed USER "1001:127:-1000" that Docker
+    # rejects ("unable to find group 127:-1000"); set it explicitly.
+    user: "1001:127"
     profiles: [meet]
     restart: unless-stopped
 
