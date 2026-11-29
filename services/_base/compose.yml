@@ -80,7 +80,9 @@ services:
       retries: 5
 
   rustfs-init:
-    image: minio/mc:latest
+    # minio/mc is no longer published on Docker Hub; create buckets with a
+    # SigV4-signed PUT instead. 200 = created, 409 = already exists.
+    image: curlimages/curl:8.15.0
     depends_on:
       rustfs:
         condition: service_healthy
@@ -89,8 +91,16 @@ services:
     command:
       - -c
       - |
-        mc alias set masuite http://rustfs:9000 ${RUSTFS_ACCESS_KEY} ${RUSTFS_SECRET_KEY}
-        for bucket in ${S3_BUCKETS}; do mc mb --ignore-existing masuite/$$bucket; done
+        for bucket in ${S3_BUCKETS}; do
+          code=$$(curl -s -o /dev/null -w '%{http_code}' -X PUT \
+            --aws-sigv4 'aws:amz:us-east-1:s3' \
+            --user '${RUSTFS_ACCESS_KEY}:${RUSTFS_SECRET_KEY}' \
+            "http://rustfs:9000/$$bucket")
+          case "$$code" in
+            200|409) echo "bucket $$bucket ok ($$code)" ;;
+            *) echo "bucket $$bucket failed (HTTP $$code)"; exit 1 ;;
+          esac
+        done
         echo 'RustFS buckets initialized.'
 
   # --- Keycloak ---

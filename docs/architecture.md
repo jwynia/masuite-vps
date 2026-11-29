@@ -98,7 +98,7 @@ Keycloak runs in production mode (`start`, not `start-dev`) so that `KC_HOSTNAME
 
 ## Object storage
 
-RustFS provides S3-compatible storage for file uploads across all apps. Each app gets its own bucket (e.g. `docs-storage`, `drive-storage`). Bucket initialization uses the `minio/mc` client, which is compatible with RustFS.
+RustFS provides S3-compatible storage for file uploads across all apps. Each app gets its own bucket (e.g. `docs-storage`, `drive-storage`). Bucket initialization (`rustfs-init`) creates them with SigV4-signed `curl` requests.
 
 For Docs and Drive, media requests go through Caddy's `forward_auth` directive, which checks authorization with the backend before proxying to RustFS.
 
