@@ -10,7 +10,7 @@
   "settings_overlay": null,
   "backend_service": "projects",
   "s3_bucket": "projects-storage",
-  "logo": null,
+  "logo": "/favicon.svg",
   "services": ["projects"],
   "ram": 256,
   "vcpu": 0.25,

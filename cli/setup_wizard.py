@@ -462,8 +462,11 @@ def generate_gaufre_services(config):
         else:
             url = f"https://{app['subdomain']}.{domain}"
         svc = {"id": i, "name": app["label"], "url": url}
-        if app.get("logo"):
-            svc["logo"] = app["logo"]
+        logo = app.get("logo")
+        if logo:
+            # A logo starting with "/" is a path on the app itself (e.g. its
+            # favicon); the gaufre widget skips entries without a logo.
+            svc["logo"] = url + logo if logo.startswith("/") else logo
         services.append(svc)
 
     return json.dumps({"services": services}, indent=2)
