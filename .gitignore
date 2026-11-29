@@ -12,3 +12,4 @@ __pycache__/
 .venv/
 docker-compose.override.yml
 deploy/edge/.env
+deploy/authentik/.env

@@ -1,0 +1,85 @@
+# Authentik identity provider, routed by the edge proxy (deploy/edge/).
+# Based on the official compose for 2026.8.7 (https://goauthentik.io/docker-compose.yml).
+#
+# Setup:  cp .env.example .env   # fill in, see comments there
+#         docker compose up -d
+#         open https://${AUTHENTIK_HOST}/if/flow/initial-setup/
+#
+# Differences from upstream:
+#   - no host ports; Traefik routes to the server over the `edge` network
+#   - worker runs without the Docker socket and as the image's default user.
+#     The socket is only for Authentik-managed outposts; mounting it makes the
+#     worker root-equivalent on the host. Add it back only if you need outposts.
+
+name: authentik
+
+x-authentik-env: &authentik-env
+  AUTHENTIK_POSTGRESQL__HOST: postgresql
+  AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
+  AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
+  AUTHENTIK_POSTGRESQL__PASSWORD: ${PG_PASS:?set PG_PASS in .env}
+  AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?set AUTHENTIK_SECRET_KEY in .env}
+  AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+
+services:
+  postgresql:
+    image: docker.io/library/postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PG_DB:-authentik}
+      POSTGRES_USER: ${PG_USER:-authentik}
+      POSTGRES_PASSWORD: ${PG_PASS:?set PG_PASS in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    volumes:
+      - database:/var/lib/postgresql/data
+
+  server:
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.8.7}
+    command: server
+    restart: unless-stopped
+    shm_size: 512mb
+    environment: *authentik-env
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    volumes:
+      - data:/data
+      - ./custom-templates:/templates:ro
+    networks:
+      - default
+      - edge
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=edge
+      - traefik.http.routers.authentik.rule=Host(`${AUTHENTIK_HOST:?set AUTHENTIK_HOST in .env}`)
+      - traefik.http.routers.authentik.entrypoints=websecure
+      - traefik.http.routers.authentik.tls.certresolver=letsencrypt
+      - traefik.http.services.authentik.loadbalancer.server.port=9000
+
+  worker:
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.8.7}
+    command: worker
+    restart: unless-stopped
+    shm_size: 512mb
+    environment: *authentik-env
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    volumes:
+      - data:/data
+      - certs:/certs
+      - ./custom-templates:/templates:ro
+
+networks:
+  edge:
+    external: true
+
+volumes:
+  database:
+  data:
+  certs:
