@@ -20,7 +20,10 @@ services:
       DB_USER: ${SHARED_DB_USER}
       DB_PASSWORD: ${SHARED_DB_PASSWORD}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/7
-      CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/7
+      # Task queue (Dramatiq since 0.2.0; Celery is gone). Separate Redis DBs
+      # so a cache clear on DB 7 can't wipe queued jobs.
+      DRAMATIQ_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/8
+      DRAMATIQ_RESULT_BACKEND_URL: redis://:${REDIS_PASSWORD}@redis:6379/9
       S3_ENDPOINT_URL: ${S3_URL:-http://rustfs:9000}
       OIDC_RP_CLIENT_ID: masuite
       OIDC_RP_CLIENT_SECRET: ${SHARED_OIDC_CLIENT_SECRET}
@@ -49,7 +52,9 @@ services:
     image: ghcr.io/suitenumerique/calendars-backend:${CALENDARS_VERSION:-0.2.0}
     profiles: [calendars]
     restart: unless-stopped
-    command: celery -A calendars.celery_app worker --beat -l INFO
+    # Service keeps its old name for MaSuite's registry, but since 0.2.0 the
+    # task worker is Dramatiq, started via the image's worker.py.
+    command: python worker.py
     environment:
       DJANGO_SETTINGS_MODULE: calendars.settings
       DJANGO_CONFIGURATION: Production
@@ -60,7 +65,13 @@ services:
       DB_USER: ${SHARED_DB_USER}
       DB_PASSWORD: ${SHARED_DB_PASSWORD}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/7
-      CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/7
+      DRAMATIQ_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/8
+      DRAMATIQ_RESULT_BACKEND_URL: redis://:${REDIS_PASSWORD}@redis:6379/9
+      # Background sync/import tasks talk to the CalDAV server
+      CALDAV_URL: http://calendars-caldav:80
+      CALDAV_INBOUND_API_KEY: ${CALENDARS_CALDAV_INBOUND_API_KEY}
+      CALDAV_OUTBOUND_API_KEY: ${CALENDARS_CALDAV_OUTBOUND_API_KEY}
+      CALDAV_CALLBACK_BASE_URL: http://calendars-backend:8000
     depends_on:
       postgres:
         condition: service_healthy

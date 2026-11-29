@@ -30,6 +30,13 @@ def cmd_start(args):
     from . import docker_utils
     docker_utils.require_docker()
     subprocess.run([*get_compose_cmd(), "up", "-d"], check=True)
+    # Caddy only reads its Caddyfile at startup, and `up -d` doesn't restart it
+    # when setup regenerates the file (e.g. after enabling an app). Reload it.
+    subprocess.run(
+        [*get_compose_cmd(), "exec", "-T", "caddy",
+         "caddy", "reload", "--config", "/etc/caddy/Caddyfile"],
+        capture_output=True,
+    )
     # Create databases for apps enabled after the first start
     _ensure_databases()
     # Run Django migrations for each enabled app
