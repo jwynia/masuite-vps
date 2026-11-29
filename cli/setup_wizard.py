@@ -116,8 +116,13 @@ def build_env(config):
     existing = _load_existing_env(config.get("root_dir", ""))
 
     def keep(key, new_value):
-        """Return existing value if present, else new_value."""
-        return existing.get(key, new_value)
+        """Return existing value if present and non-empty, else new_value.
+
+        Disabled apps get empty placeholders (e.g. CALENDARS_SECRET_KEY=), so
+        an empty existing value must not be "preserved" when the app is
+        enabled on a later run.
+        """
+        return existing.get(key) or new_value
 
     lines = []
 
