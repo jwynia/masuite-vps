@@ -122,9 +122,20 @@ def configure(root_dir):
     mode = env.get("MASUITE_MODE", "local")
     domain = env.get("BASE_DOMAIN", "")
     if mode == "prod" and domain:
-        redirect_uris = [f"https://*.{domain}/*"]
-        web_origins = [f"https://*.{domain}"]
-        post_logout = f"https://*.{domain}/*"
+        # Keycloak only supports a wildcard at the END of a redirect URI, not
+        # in the hostname: "https://*.example.com/*" matches nothing and every
+        # login fails with "Invalid parameter: redirect_uri". List each
+        # app/homepage origin explicitly (all known apps, so enabling one later
+        # doesn't require re-running this).
+        from .setup_wizard import APP_REGISTRY, APP_SUBDOMAINS
+        subdomains = [APP_SUBDOMAINS["homepage"]] + [
+            app["subdomain"] for app in APP_REGISTRY.values() if app.get("subdomain")
+        ]
+        origins = [f"https://{s}.{domain}" for s in dict.fromkeys(subdomains)]
+        redirect_uris = [f"{o}/*" for o in origins]
+        web_origins = origins
+        # Keycloak stores multiple post-logout URIs as one "##"-joined string
+        post_logout = "##".join(redirect_uris)
     else:
         redirect_uris = ["*"]
         web_origins = ["*"]
