@@ -27,6 +27,10 @@ services:
       OIDC_OP_TOKEN_ENDPOINT: http://keycloak:8080/realms/masuite/protocol/openid-connect/token
       OIDC_OP_JWKS_ENDPOINT: http://keycloak:8080/realms/masuite/protocol/openid-connect/certs
       OIDC_OP_USER_ENDPOINT: http://keycloak:8080/realms/masuite/protocol/openid-connect/userinfo
+      # Browser-facing logout: ends the Keycloak session too, then returns
+      # to the app. Unset, these default to None and /logout/ returns 500.
+      OIDC_OP_LOGOUT_ENDPOINT: ${KEYCLOAK_URL}/realms/masuite/protocol/openid-connect/logout
+      LOGOUT_REDIRECT_URL: "/"
       OIDC_RP_SIGN_ALGO: RS256
       OIDC_RP_SCOPES: "openid email"
       # CalDAV
