@@ -17,7 +17,14 @@ case "${1:-}" in
     URL="${GAUFRE_SERVICES_URL:-}"
     [ -n "$URL" ] || { warn "GAUFRE_SERVICES_URL not set; skipping"; exit 0; }
     FILES=$(grep -rlE 'lasuite\.numerique\.gouv\.fr/api/services|operateurs\.suite\.anct\.gouv\.fr/api/v1\.0/lagaufre/services' "$ROOT" 2>/dev/null)
-    [ -n "$FILES" ] || { warn "no Drive services URL found; upstream bundle changed?"; exit 0; }
+    if [ -z "$FILES" ]; then
+      if grep -rqF "$URL" "$ROOT" 2>/dev/null; then
+        echo "gaufre-patch: Drive already patched"
+      else
+        warn "no Drive services URL found; upstream bundle changed?"
+      fi
+      exit 0
+    fi
     for f in $FILES; do
       sed -i -E \
         -e "s#https://lasuite\.numerique\.gouv\.fr/api/services#${URL}#g" \
