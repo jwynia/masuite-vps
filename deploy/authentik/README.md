@@ -75,8 +75,12 @@ Check it from the VPS: `curl -s <that URL> | head -c 200` should print JSON.
 
 ## 3. Keycloak: add Authentik as an identity provider
 
-`https://auth.suite.abq.community` → log in as `admin` → switch realm to
-**masuite** (top-left) → **Identity providers → OpenID Connect v1.0**:
+`https://auth.suite.abq.community` → log in to the admin console (master
+realm). The username is `admin` and the password is `KEYCLOAK_ADMIN_PASSWORD`
+from `~/masuite/.env`, which `./masuite setup` printed on its first run. Keycloak
+reads it only on first start, so if you have since changed it, use the new one.
+Then switch realm to **masuite** (top-left) → **Identity providers → OpenID
+Connect v1.0**:
 
 | Field | Value |
 |-------|-------|
