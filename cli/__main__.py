@@ -30,11 +30,34 @@ def cmd_start(args):
     from . import docker_utils
     docker_utils.require_docker()
     subprocess.run([*get_compose_cmd(), "up", "-d"], check=True)
+    # Create databases for apps enabled after the first start
+    _ensure_databases()
     # Run Django migrations for each enabled app
     _run_migrations()
     # Configure Keycloak OIDC clients (sets secrets + protocol mappers)
     from . import keycloak_setup
     keycloak_setup.configure(ROOT_DIR)
+
+
+def _ensure_databases():
+    """Create any missing per-app databases.
+
+    Postgres runs /docker-entrypoint-initdb.d only when its data directory is
+    first initialized, so an app enabled later never got its database. The
+    init script is idempotent; re-run it against the running container, whose
+    APP_DB_NAMES reflects the current .env.
+    """
+    print("Ensuring databases...", end=" ", flush=True)
+    result = subprocess.run(
+        [*get_compose_cmd(), "exec", "-T", "postgres",
+         "bash", "/docker-entrypoint-initdb.d/init-databases.sh"],
+        capture_output=True, text=True,
+    )
+    if result.returncode == 0:
+        print("done")
+    else:
+        err = result.stderr.strip()[-200:] if result.stderr else "unknown error"
+        print(f"WARNING: {err}")
 
 
 def _run_migrations():

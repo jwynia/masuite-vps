@@ -1,9 +1,10 @@
 # Calendars - Shared calendar
+# Images are published on GHCR only (not Docker Hub).
 
 services:
 
   calendars-backend:
-    image: lasuite/calendars-backend:${CALENDARS_VERSION:-main}
+    image: ghcr.io/suitenumerique/calendars-backend:${CALENDARS_VERSION:-0.2.0}
     profiles: [calendars]
     restart: unless-stopped
     volumes:
@@ -45,7 +46,7 @@ services:
         condition: service_healthy
 
   calendars-celery:
-    image: lasuite/calendars-backend:${CALENDARS_VERSION:-main}
+    image: ghcr.io/suitenumerique/calendars-backend:${CALENDARS_VERSION:-0.2.0}
     profiles: [calendars]
     restart: unless-stopped
     command: celery -A calendars.celery_app worker --beat -l INFO
@@ -67,12 +68,12 @@ services:
         condition: service_healthy
 
   calendars-frontend:
-    image: lasuite/calendars-frontend:${CALENDARS_VERSION:-main}
+    image: ghcr.io/suitenumerique/calendars-frontend:${CALENDARS_VERSION:-0.2.0}
     profiles: [calendars]
     restart: unless-stopped
 
   calendars-caldav:
-    image: lasuite/calendars-caldav:${CALENDARS_VERSION:-main}
+    image: ghcr.io/suitenumerique/calendars-caldav:${CALENDARS_VERSION:-0.2.0}
     profiles: [calendars]
     restart: unless-stopped
     environment:

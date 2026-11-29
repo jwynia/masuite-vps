@@ -10,7 +10,7 @@
   "settings_overlay": "calendars_local",
   "backend_service": "calendars-backend",
   "s3_bucket": null,
-  "logo": null,
+  "logo": "/cal_icon_no_number.svg",
   "services": [
     "calendars-backend", "calendars-celery", "calendars-frontend",
     "calendars-caldav"
