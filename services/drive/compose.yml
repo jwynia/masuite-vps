@@ -74,7 +74,7 @@ services:
     restart: unless-stopped
     # Start as root to patch the apps-grid URL into the (root-owned) bundle.
     # nginx's master then stays root (it must, to open the container's stdio
-    # log streams); its worker processes run as `nobody`, nginx's default.
+    # log streams); its worker processes run as the image's unprivileged `nginx` user.
     user: "0:0"
     environment:
       GAUFRE_SERVICES_URL: ${GAUFRE_SERVICES_URL:-}

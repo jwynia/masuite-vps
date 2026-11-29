@@ -47,9 +47,13 @@ case "${1:-}" in
     else
       warn "no Projects gaufre script URL found; upstream bundle changed?"
     fi
-    if ! grep -q 'masuite-hide-gaufre' "$ROOT/index.html"; then
-      sed -i 's#</head>#<style id="masuite-hide-gaufre">.js-lasuite-gaufre-btn{display:none!important}</style></head>#' "$ROOT/index.html"
-    fi
+    # The page is rendered from views/index.ejs (public/index.html is unused
+    # in production, but patch both in case that changes).
+    for html in /app/views/index.ejs "$ROOT/index.html"; do
+      [ -f "$html" ] || continue
+      grep -q 'masuite-hide-gaufre' "$html" && continue
+      sed -i 's#</head>#<style id="masuite-hide-gaufre">.js-lasuite-gaufre-btn{display:none!important}</style></head>#' "$html"
+    done
     echo "gaufre-patch: Projects apps-grid button hidden"
     ;;
   *)
