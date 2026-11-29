@@ -72,6 +72,20 @@ services:
     image: lasuite/drive-frontend:${DRIVE_VERSION:-main}
     profiles: [drive]
     restart: unless-stopped
+    # Start as root only to patch the apps-grid URL into the (root-owned)
+    # bundle, then drop back to the image's unprivileged uid 1001:127 for nginx.
+    user: "0:0"
+    environment:
+      GAUFRE_SERVICES_URL: ${GAUFRE_SERVICES_URL:-}
+    volumes:
+      - ./config/patches:/patches:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        sh /patches/gaufre-patch.sh drive
+        grep -q '^drive:' /etc/passwd || echo 'drive:x:1001:127::/tmp:/sbin/nologin' >> /etc/passwd
+        exec su -s /bin/sh drive -c "exec /usr/local/bin/entrypoint nginx -g 'daemon off;'"
 
   collabora:
     image: collabora/code:${COLLABORA_VERSION:-24.04.12.1.1}

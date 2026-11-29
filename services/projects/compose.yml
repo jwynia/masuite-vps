@@ -14,8 +14,9 @@ services:
     # to the host gateway so the OIDC issuer (localhost:9200) is reachable.
     # Note: sed -i fails on Docker bind-mounted /etc/hosts, so we use cp trick.
     user: "0:0"
-    entrypoint: ["sh", "-c", "grep -v 'localhost' /etc/hosts > /tmp/hosts && echo '172.17.0.1 localhost' >> /tmp/hosts && cat /tmp/hosts > /etc/hosts && su -s /bin/sh node -c './start.sh'"]
+    entrypoint: ["sh", "-c", "sh /patches/gaufre-patch.sh projects; grep -v 'localhost' /etc/hosts > /tmp/hosts && echo '172.17.0.1 localhost' >> /tmp/hosts && cat /tmp/hosts > /etc/hosts && su -s /bin/sh node -c './start.sh'"]
     volumes:
+      - ./config/patches:/patches:ro   # gaufre-patch.sh hides the apps-grid button
       - projects-avatars:/app/public/user-avatars
       - projects-backgrounds:/app/public/project-background-images
       - projects-attachments:/app/private/attachments
