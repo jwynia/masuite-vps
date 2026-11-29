@@ -11,6 +11,15 @@
 		reverse_proxy calendars-backend:8000
 	}
 
+	# CalDAV (browser and CalDAV clients) goes through the backend's
+	# authenticating proxy at a top-level path since 0.2.0.
+	handle /caldav* {
+		reverse_proxy calendars-backend:8000
+	}
+	handle /.well-known/caldav {
+		reverse_proxy calendars-backend:8000
+	}
+
 	handle /api/* {
 		reverse_proxy calendars-backend:8000
 	}

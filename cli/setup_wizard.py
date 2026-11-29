@@ -269,6 +269,7 @@ def build_env(config):
         w("# Calendars - CalDAV")
         w(f"CALENDARS_CALDAV_INBOUND_API_KEY={keep('CALENDARS_CALDAV_INBOUND_API_KEY', generate_secret(32))}")
         w(f"CALENDARS_CALDAV_OUTBOUND_API_KEY={keep('CALENDARS_CALDAV_OUTBOUND_API_KEY', generate_secret(32))}")
+        w(f"CALENDARS_CALDAV_INTERNAL_API_KEY={keep('CALENDARS_CALDAV_INTERNAL_API_KEY', generate_secret(32))}")
         w()
 
     # Empty values for disabled apps (prevents docker-compose warnings
@@ -287,6 +288,7 @@ def build_env(config):
         if "calendars" not in enabled:
             w("CALENDARS_CALDAV_INBOUND_API_KEY=")
             w("CALENDARS_CALDAV_OUTBOUND_API_KEY=")
+            w("CALENDARS_CALDAV_INTERNAL_API_KEY=")
         w()
 
     # Backup

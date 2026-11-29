@@ -41,6 +41,7 @@ services:
       CALDAV_URL: http://calendars-caldav:80
       CALDAV_INBOUND_API_KEY: ${CALENDARS_CALDAV_INBOUND_API_KEY}
       CALDAV_OUTBOUND_API_KEY: ${CALENDARS_CALDAV_OUTBOUND_API_KEY}
+      CALDAV_INTERNAL_API_KEY: ${CALENDARS_CALDAV_INTERNAL_API_KEY}
       CALDAV_CALLBACK_BASE_URL: http://calendars-backend:8000
     depends_on:
       postgres:
@@ -71,6 +72,7 @@ services:
       CALDAV_URL: http://calendars-caldav:80
       CALDAV_INBOUND_API_KEY: ${CALENDARS_CALDAV_INBOUND_API_KEY}
       CALDAV_OUTBOUND_API_KEY: ${CALENDARS_CALDAV_OUTBOUND_API_KEY}
+      CALDAV_INTERNAL_API_KEY: ${CALENDARS_CALDAV_INTERNAL_API_KEY}
       CALDAV_CALLBACK_BASE_URL: http://calendars-backend:8000
     depends_on:
       postgres:
@@ -93,10 +95,13 @@ services:
       PGDATABASE: ${CALENDARS_DB_NAME}
       PGUSER: ${SHARED_DB_USER}
       PGPASSWORD: ${SHARED_DB_PASSWORD}
-      CALDAV_BASE_URI: /api/v1.0/caldav/
+      # Must match the backend's proxy path (/caldav/ since 0.2.0). The server
+      # exits on every request if any of the keys or the callback base is unset.
+      CALDAV_BASE_URI: /caldav/
       CALDAV_INBOUND_API_KEY: ${CALENDARS_CALDAV_INBOUND_API_KEY}
       CALDAV_OUTBOUND_API_KEY: ${CALENDARS_CALDAV_OUTBOUND_API_KEY}
-      CALDAV_CALLBACK_URL: http://calendars-backend:8000/api/v1.0/caldav/callback/
+      CALDAV_INTERNAL_API_KEY: ${CALENDARS_CALDAV_INTERNAL_API_KEY}
+      CALDAV_CALLBACK_BASE_URL: http://calendars-backend:8000
     depends_on:
       postgres:
         condition: service_healthy
