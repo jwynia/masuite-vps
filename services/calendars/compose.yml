@@ -89,6 +89,13 @@ services:
     image: ghcr.io/suitenumerique/calendars-caldav:${CALENDARS_VERSION:-0.2.0}
     profiles: [calendars]
     restart: unless-stopped
+    # Create the sabre/dav tables on first start, then apply its incremental
+    # migrations on later starts (the image's script is idempotent). The
+    # image's default command doesn't run it.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - init-database.sh && exec docker-php-entrypoint apache2-foreground
     environment:
       PGHOST: postgres
       PGPORT: "5432"
